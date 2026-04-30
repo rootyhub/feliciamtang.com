@@ -6,21 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { loginWithCredentials } from "@/lib/auth";
+import { signIn } from "@/lib/auth";
 
 export default function LoginPage() {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginWithCredentials(username, password)) {
+    setIsLoading(true);
+    setError("");
+
+    const { error: authError } = await signIn(email, password);
+    if (authError) {
+      setError(authError);
+      setIsLoading(false);
+    } else {
       router.push("/");
       router.refresh();
-    } else {
-      setError("Invalid username or password");
     }
   };
 
@@ -33,16 +39,16 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
-                id="username"
-                type="text"
-                value={username}
+                id="email"
+                type="email"
+                value={email}
                 onChange={(e) => {
-                  setUsername(e.target.value);
+                  setEmail(e.target.value);
                   setError("");
                 }}
-                placeholder="Enter username"
+                placeholder="Enter email"
                 autoFocus
               />
             </div>
@@ -60,8 +66,8 @@ export default function LoginPage() {
               />
               {error && <p className="text-sm text-destructive">{error}</p>}
             </div>
-            <Button type="submit" className="w-full">
-              Login
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? "Signing in..." : "Login"}
             </Button>
           </form>
         </CardContent>

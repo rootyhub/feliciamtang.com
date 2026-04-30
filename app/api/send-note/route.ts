@@ -1,7 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const MAX_NOTE_LENGTH = 1000;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 10;
+
+const requestLog = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const timestamps = requestLog.get(ip) ?? [];
+  const recent = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  recent.push(now);
+  requestLog.set(ip, recent);
+  return recent.length > RATE_LIMIT_MAX;
+}
+
 export async function POST(request: NextRequest) {
   try {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "unknown";
+
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+
     const { note } = await request.json();
 
     if (!note || typeof note !== "string" || note.trim().length === 0) {
@@ -11,30 +37,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // For now, we'll just log the note and return success
-    // In production, you would integrate with an email service like:
-    // - Resend (resend.com)
-    // - SendGrid
-    // - Nodemailer with SMTP
-    // - AWS SES
-    
+    if (note.length > MAX_NOTE_LENGTH) {
+      return NextResponse.json(
+        { error: `Note must be ${MAX_NOTE_LENGTH} characters or less` },
+        { status: 400 }
+      );
+    }
+
     console.log("=== NEW WEBSITE NOTE ===");
     console.log("To: feliciamtang@gmail.com");
     console.log("Subject: Website Notes");
-    console.log("Content:", note);
+    console.log("Content:", note.trim());
     console.log("Time:", new Date().toISOString());
     console.log("========================");
-
-    // Example with Resend (uncomment and add RESEND_API_KEY to env):
-    /*
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
-      from: 'noreply@yourdomain.com',
-      to: 'feliciamtang@gmail.com',
-      subject: 'Website Notes',
-      text: `New note from your website:\n\n${note}\n\nReceived at: ${new Date().toISOString()}`,
-    });
-    */
 
     return NextResponse.json({ success: true });
   } catch (error) {
@@ -45,4 +60,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-

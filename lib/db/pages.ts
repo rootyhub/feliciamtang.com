@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../supabase';
+import { supabase, isSupabaseConfigured, getBrowserClient } from '../supabase';
 import { Page } from '../types';
 import * as localPages from '../pages';
 
@@ -117,7 +117,7 @@ export async function addPage(page: Omit<Page, 'id' | 'createdAt'>): Promise<Pag
     return localPages.addPage(page);
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await getBrowserClient()
     .from('pages')
     .insert(toDbRow(page))
     .select()
@@ -136,7 +136,7 @@ export async function updatePage(id: string, updates: Partial<Page>): Promise<Pa
     return localPages.updatePage(id, updates);
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await getBrowserClient()
     .from('pages')
     .update({ ...toDbRow(updates), updated_at: new Date().toISOString() })
     .eq('id', id)
@@ -159,7 +159,7 @@ export async function deletePage(id: string): Promise<boolean> {
 
   console.log('Attempting to delete page with id:', id);
   
-  const { data, error } = await supabase
+  const { data, error } = await getBrowserClient()
     .from('pages')
     .delete()
     .eq('id', id)
@@ -209,10 +209,10 @@ export async function movePageUp(id: string): Promise<boolean> {
   const currentOrder = currentPage.order_index ?? index;
   const prevOrder = prevPage.order_index ?? (index - 1);
 
-  // Swap order indices using a temp value
-  await supabase.from('pages').update({ order_index: tempIndex }).eq('id', currentPage.id);
-  await supabase.from('pages').update({ order_index: currentOrder }).eq('id', prevPage.id);
-  await supabase.from('pages').update({ order_index: prevOrder }).eq('id', currentPage.id);
+  const client = getBrowserClient();
+  await client.from('pages').update({ order_index: tempIndex }).eq('id', currentPage.id);
+  await client.from('pages').update({ order_index: currentOrder }).eq('id', prevPage.id);
+  await client.from('pages').update({ order_index: prevOrder }).eq('id', currentPage.id);
 
   return true;
 }
@@ -251,10 +251,10 @@ export async function movePageDown(id: string): Promise<boolean> {
   const currentOrder = currentPage.order_index ?? index;
   const nextOrder = nextPage.order_index ?? (index + 1);
 
-  // Swap order indices using a temp value
-  await supabase.from('pages').update({ order_index: tempIndex }).eq('id', currentPage.id);
-  await supabase.from('pages').update({ order_index: currentOrder }).eq('id', nextPage.id);
-  await supabase.from('pages').update({ order_index: nextOrder }).eq('id', currentPage.id);
+  const client = getBrowserClient();
+  await client.from('pages').update({ order_index: tempIndex }).eq('id', currentPage.id);
+  await client.from('pages').update({ order_index: currentOrder }).eq('id', nextPage.id);
+  await client.from('pages').update({ order_index: nextOrder }).eq('id', currentPage.id);
 
   return true;
 }
@@ -273,8 +273,7 @@ export async function togglePageVisibility(id: string): Promise<boolean> {
 
   if (!page) return false;
 
-  // Toggle it
-  const { error } = await supabase
+  const { error } = await getBrowserClient()
     .from('pages')
     .update({ published: !page.published })
     .eq('id', id);

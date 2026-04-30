@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../supabase';
+import { supabase, isSupabaseConfigured, getBrowserClient } from '../supabase';
 import { Habit, HabitLog } from '../types';
 import * as localHabits from '../habits';
 
@@ -93,7 +93,7 @@ export async function addHabit(habit: {
     .limit(1)
     .single();
   
-  const { data, error } = await supabase
+  const { data, error } = await getBrowserClient()
     .from('habits')
     .insert({
       name: habit.name,
@@ -133,7 +133,7 @@ export async function updateHabit(id: string, updates: Partial<{
   if (updates.isNegative !== undefined) dbUpdates.is_negative = updates.isNegative;
   if (updates.goal_per_week !== undefined) dbUpdates.goal_per_week = updates.goal_per_week;
   
-  const { data, error } = await supabase
+  const { data, error } = await getBrowserClient()
     .from('habits')
     .update(dbUpdates)
     .eq('id', id)
@@ -154,16 +154,16 @@ export async function deleteHabit(id: string): Promise<boolean> {
     return true;
   }
 
-  const { error } = await supabase
+  const { error } = await getBrowserClient()
     .from('habits')
     .delete()
     .eq('id', id);
-  
+
   if (error) {
     console.error('Error deleting habit:', error);
     return false;
   }
-  
+
   return true;
 }
 
@@ -188,12 +188,12 @@ export async function moveHabit(id: string, direction: 'up' | 'down'): Promise<v
   const currentHabit = habits[index];
   const swapHabit = habits[newIndex];
   
-  await supabase
+  await getBrowserClient()
     .from('habits')
     .update({ order_index: newIndex })
     .eq('id', currentHabit.id);
-  
-  await supabase
+
+  await getBrowserClient()
     .from('habits')
     .update({ order_index: index })
     .eq('id', swapHabit.id);
@@ -244,7 +244,7 @@ export async function toggleHabitLog(habitId: string, date: string, completed: b
 
   if (completed) {
     // Add log
-    const { error } = await supabase
+    const { error } = await getBrowserClient()
       .from('habit_logs')
       .upsert({
         habit_id: habitId,
@@ -259,7 +259,7 @@ export async function toggleHabitLog(habitId: string, date: string, completed: b
     }
   } else {
     // Remove log
-    const { error } = await supabase
+    const { error } = await getBrowserClient()
       .from('habit_logs')
       .delete()
       .eq('habit_id', habitId)

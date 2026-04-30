@@ -18,31 +18,26 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getHabits } from "@/lib/db/habits";
+import { getPages } from "@/lib/db/pages";
 import {
-  getHabits,
-  addHabit,
-  updateHabit,
-  deleteHabit,
-  moveHabitUp,
-  moveHabitDown,
-} from "@/lib/db/habits";
-import {
-  getPages,
-  getFeaturedPages,
-  getNavPages,
-  addPage,
-  updatePage,
-  deletePage,
-  movePageUp,
-  movePageDown,
-  togglePageVisibility,
-} from "@/lib/db/pages";
-import { uploadBase64Image } from "@/lib/db/storage";
-import { checkAdmin } from "@/lib/auth";
+  createHabit,
+  editHabit,
+  removeHabit,
+  reorderHabit,
+  createPage,
+  editPage,
+  removePage,
+  reorderPage,
+  togglePageVisibilityAction,
+  uploadImageAction,
+} from "@/app/actions";
+import { useAdmin } from "@/lib/auth";
 import { Habit, Page } from "@/lib/types";
 import Link from "next/link";
 
 export default function AdminPage() {
+  const { isAdmin, isLoading } = useAdmin();
   const router = useRouter();
   const [habits, setHabits] = useState<Habit[]>([]);
   const [pages, setPages] = useState<Page[]>([]);
@@ -69,10 +64,11 @@ export default function AdminPage() {
   const [newPage, setNewPage] = useState(defaultNewPage);
 
   useEffect(() => {
-    if (!checkAdmin()) {
+    if (!isLoading && !isAdmin) {
       router.push("/login");
       return;
     }
+    if (!isAdmin) return;
     const loadData = async () => {
       const [habitsData, pagesData] = await Promise.all([
         getHabits(),
@@ -82,7 +78,7 @@ export default function AdminPage() {
       setPages(pagesData);
     };
     loadData();
-  }, [router]);
+  }, [router, isAdmin, isLoading]);
 
   const handleAddHabit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -95,7 +91,7 @@ export default function AdminPage() {
       : undefined;
 
     if (name.trim()) {
-      await addHabit({
+      await createHabit({
         name: name.trim(),
         color: "#22c55e",
         frequency,
@@ -118,7 +114,7 @@ export default function AdminPage() {
 
     if (name.trim()) {
       // Add sub-habit as a new habit with parentId
-      await addHabit({
+      await createHabit({
         name: name.trim(),
         color: parentHabitForSub.color,
         frequency: parentHabitForSub.frequency,
@@ -146,7 +142,7 @@ export default function AdminPage() {
       : undefined;
 
     if (name.trim()) {
-      await updateHabit(editingHabit.id, {
+      await editHabit(editingHabit.id, {
         name: name.trim(),
         color: editingHabit.color,
         frequency,
@@ -162,20 +158,20 @@ export default function AdminPage() {
 
   const handleDeleteHabit = async (id: string) => {
     if (confirm("Are you sure you want to delete this habit?")) {
-      await deleteHabit(id);
+      await removeHabit(id);
       const habitsData = await getHabits();
       setHabits(habitsData);
     }
   };
 
   const handleMoveHabitUp = async (id: string) => {
-    await moveHabitUp(id);
+    await reorderHabit(id, 'up');
     const habitsData = await getHabits();
     setHabits(habitsData);
   };
 
   const handleMoveHabitDown = async (id: string) => {
-    await moveHabitDown(id);
+    await reorderHabit(id, 'down');
     const habitsData = await getHabits();
     setHabits(habitsData);
   };
@@ -183,7 +179,7 @@ export default function AdminPage() {
   // Page management functions
   const handleAddPage = async () => {
     if (newPage.title.trim()) {
-      await addPage({
+      await createPage({
         title: newPage.title,
         headingImage: newPage.headingImage,
         body: newPage.body,
@@ -214,8 +210,7 @@ export default function AdminPage() {
       console.log('External URL:', pageToUpdate.externalUrl);
       
       if (pageToUpdate.title.trim()) {
-        const result = await updatePage(editingPage.id, pageToUpdate);
-        console.log('Update result:', result);
+        await editPage(editingPage.id, pageToUpdate);
         const pagesData = await getPages();
         setPages(pagesData);
         setEditingPage(null);
@@ -227,11 +222,11 @@ export default function AdminPage() {
 
   const handleDeletePage = async (id: string) => {
     if (confirm("Are you sure you want to delete this page?")) {
-      const success = await deletePage(id);
-      if (success) {
+      try {
+        await removePage(id);
         const pagesData = await getPages();
         setPages(pagesData);
-      } else {
+      } catch {
         alert("Failed to delete page. Please try again.");
       }
     }
@@ -250,7 +245,12 @@ export default function AdminPage() {
         const base64 = reader.result as string;
         
         // Upload to Supabase Storage and get URL
-        const imageUrl = await uploadBase64Image(base64, isHeading ? 'headings' : 'gallery');
+        const fd = new FormData();
+        const response = await fetch(base64);
+        const blob = await response.blob();
+        fd.append('file', new File([blob], `image.${blob.type.split('/')[1] || 'png'}`, { type: blob.type }));
+        fd.append('folder', isHeading ? 'headings' : 'gallery');
+        const imageUrl = await uploadImageAction(fd);
         
         if (imageUrl) {
           if (isHeading) {
@@ -275,8 +275,8 @@ export default function AdminPage() {
     });
   };
 
-  if (!checkAdmin()) {
-    return null; // Will redirect
+  if (isLoading || !isAdmin) {
+    return null;
   }
 
   return (
@@ -534,7 +534,7 @@ export default function AdminPage() {
                               size="icon"
                               onClick={async () => {
                                 // Delete sub-habit directly
-                                await deleteHabit(subHabit.id);
+                                await removeHabit(subHabit.id);
                                 const habitsData = await getHabits();
                                 setHabits(habitsData);
                               }}
@@ -683,7 +683,7 @@ export default function AdminPage() {
                                   className="h-6 w-6"
                                   disabled={index === 0}
                                   onClick={async () => {
-                                    await movePageUp(page.id);
+                                    await reorderPage(page.id, 'up');
                                     const pagesData = await getPages();
                                     setPages(pagesData);
                                   }}
@@ -696,7 +696,7 @@ export default function AdminPage() {
                                   className="h-6 w-6"
                                   disabled={index === arr.length - 1}
                                   onClick={async () => {
-                                    await movePageDown(page.id);
+                                    await reorderPage(page.id, 'down');
                                     const pagesData = await getPages();
                                     setPages(pagesData);
                                   }}
@@ -872,7 +872,7 @@ export default function AdminPage() {
                                 size="icon" 
                                 title={page.published ? "Hide page" : "Show page"}
                                 onClick={async () => {
-                                  await togglePageVisibility(page.id);
+                                  await togglePageVisibilityAction(page.id);
                                   const pagesData = await getPages();
                                   setPages(pagesData);
                                 }}
@@ -1047,7 +1047,7 @@ export default function AdminPage() {
                               size="icon" 
                               title={page.published ? "Hide page" : "Show page"}
                               onClick={async () => {
-                                await togglePageVisibility(page.id);
+                                await togglePageVisibilityAction(page.id);
                                 const pagesData = await getPages();
                                 setPages(pagesData);
                               }}
