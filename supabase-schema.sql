@@ -69,27 +69,28 @@ CREATE POLICY "Public read access" ON habit_logs FOR SELECT USING (true);
 CREATE POLICY "Public read access" ON settings FOR SELECT USING (true);
 CREATE POLICY "Public read access" ON notes FOR SELECT USING (true);
 
--- Policies: Allow authenticated insert/update/delete (for admin)
--- For now, we'll use anon key with service role for admin actions
--- In production, you'd want proper auth
-CREATE POLICY "Anon insert" ON pages FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anon update" ON pages FOR UPDATE USING (true);
-CREATE POLICY "Anon delete" ON pages FOR DELETE USING (true);
+-- Admin-only write policies (replace ADMIN_UUID with the actual admin user UUID from auth.users)
+-- After creating your admin user, run: SELECT id FROM auth.users WHERE email = 'your@email.com';
 
-CREATE POLICY "Anon insert" ON habits FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anon update" ON habits FOR UPDATE USING (true);
-CREATE POLICY "Anon delete" ON habits FOR DELETE USING (true);
+CREATE POLICY "Admin insert" ON pages FOR INSERT WITH CHECK (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin update" ON pages FOR UPDATE USING (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin delete" ON pages FOR DELETE USING (auth.uid() = 'ADMIN_UUID'::uuid);
 
-CREATE POLICY "Anon insert" ON habit_logs FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anon update" ON habit_logs FOR UPDATE USING (true);
-CREATE POLICY "Anon delete" ON habit_logs FOR DELETE USING (true);
+CREATE POLICY "Admin insert" ON habits FOR INSERT WITH CHECK (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin update" ON habits FOR UPDATE USING (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin delete" ON habits FOR DELETE USING (auth.uid() = 'ADMIN_UUID'::uuid);
 
-CREATE POLICY "Anon insert" ON settings FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anon update" ON settings FOR UPDATE USING (true);
-CREATE POLICY "Anon delete" ON settings FOR DELETE USING (true);
+CREATE POLICY "Admin insert" ON habit_logs FOR INSERT WITH CHECK (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin update" ON habit_logs FOR UPDATE USING (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin delete" ON habit_logs FOR DELETE USING (auth.uid() = 'ADMIN_UUID'::uuid);
 
-CREATE POLICY "Anon insert" ON notes FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anon delete" ON notes FOR DELETE USING (true);
+CREATE POLICY "Admin insert" ON settings FOR INSERT WITH CHECK (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin update" ON settings FOR UPDATE USING (auth.uid() = 'ADMIN_UUID'::uuid);
+CREATE POLICY "Admin delete" ON settings FOR DELETE USING (auth.uid() = 'ADMIN_UUID'::uuid);
+
+-- Notes: visitors can INSERT (guestbook), only admin can DELETE
+CREATE POLICY "Public insert" ON notes FOR INSERT WITH CHECK (true);
+CREATE POLICY "Admin delete" ON notes FOR DELETE USING (auth.uid() = 'ADMIN_UUID'::uuid);
 
 -- Insert default data
 

@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../supabase';
+import { supabase, isSupabaseConfigured, getBrowserClient } from '../supabase';
 
 export interface SongSetting {
   title: string;
@@ -54,7 +54,7 @@ export async function updateCurrentSong(song: SongSetting): Promise<boolean> {
     return true;
   }
 
-  const { error } = await supabase
+  const { error } = await getBrowserClient()
     .from('settings')
     .upsert({
       key: 'current_song',
@@ -63,12 +63,12 @@ export async function updateCurrentSong(song: SongSetting): Promise<boolean> {
     }, {
       onConflict: 'key',
     });
-  
+
   if (error) {
     console.error('Error updating song:', error);
     return false;
   }
-  
+
   return true;
 }
 
@@ -96,7 +96,7 @@ export async function setSetting<T>(key: string, value: T): Promise<boolean> {
     return true;
   }
 
-  const { error } = await supabase
+  const { error } = await getBrowserClient()
     .from('settings')
     .upsert({
       key,
@@ -105,12 +105,12 @@ export async function setSetting<T>(key: string, value: T): Promise<boolean> {
     }, {
       onConflict: 'key',
     });
-  
+
   if (error) {
     console.error('Error setting value:', error);
     return false;
   }
-  
+
   return true;
 }
 

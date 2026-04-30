@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../supabase';
+import { isSupabaseConfigured, getBrowserClient } from '../supabase';
 
 /**
  * Upload an image to Supabase Storage
@@ -22,7 +22,8 @@ export async function uploadImage(
   const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
   // Upload to Supabase Storage
-  const { data, error } = await supabase.storage
+  const client = getBrowserClient();
+  const { data, error } = await client.storage
     .from('images')
     .upload(fileName, file, {
       cacheControl: '3600',
@@ -34,8 +35,7 @@ export async function uploadImage(
     return null;
   }
 
-  // Get public URL
-  const { data: urlData } = supabase.storage
+  const { data: urlData } = client.storage
     .from('images')
     .getPublicUrl(data.path);
 
@@ -79,7 +79,8 @@ export async function uploadBase64Image(
     console.log('Uploading to Supabase Storage:', fileName, 'size:', blob.size);
 
     // Upload to Supabase Storage
-    const { data, error } = await supabase.storage
+    const client = getBrowserClient();
+    const { data, error } = await client.storage
       .from('images')
       .upload(fileName, blob, {
         contentType: mimeType,
@@ -92,8 +93,7 @@ export async function uploadBase64Image(
       return null;
     }
 
-    // Get public URL
-    const { data: urlData } = supabase.storage
+    const { data: urlData } = client.storage
       .from('images')
       .getPublicUrl(data.path);
 
@@ -119,7 +119,7 @@ export async function deleteImage(url: string): Promise<boolean> {
     return false;
   }
 
-  const { error } = await supabase.storage
+  const { error } = await getBrowserClient().storage
     .from('images')
     .remove([match[1]]);
 

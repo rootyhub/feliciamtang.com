@@ -1,45 +1,42 @@
-// Admin authentication - Username/Password based
-// Allowed admin credentials
-const ADMIN_USERNAME = "feliciamtang";
-const ADMIN_PASSWORD = "oiAGHSfoeilsdgnj1-1";
+"use client";
 
-let isAdmin = false;
+import { useState, useEffect } from "react";
+import { getBrowserClient, isSupabaseConfigured } from "./supabase";
 
-export const checkAdmin = (): boolean => {
-  if (typeof window !== "undefined") {
-    return localStorage.getItem("isAdmin") === "true";
-  }
-  return false;
-};
+export async function signIn(email: string, password: string): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured) return { error: "Supabase not configured" };
+  const { error } = await getBrowserClient().auth.signInWithPassword({ email, password });
+  return { error: error?.message ?? null };
+}
 
-export const setAdmin = (value: boolean): void => {
-  if (typeof window !== "undefined") {
-    localStorage.setItem("isAdmin", value.toString());
-    isAdmin = value;
-  }
-};
+export async function signOut(): Promise<void> {
+  if (!isSupabaseConfigured) return;
+  await getBrowserClient().auth.signOut();
+}
 
-// Login with username and password
-export const loginWithCredentials = (username: string, password: string): boolean => {
-  if (username.toLowerCase() === ADMIN_USERNAME.toLowerCase() && password === ADMIN_PASSWORD) {
-    setAdmin(true);
-    return true;
-  }
-  return false;
-};
+export function useAdmin(): { isAdmin: boolean; isLoading: boolean } {
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-// Legacy password-only login (for backwards compatibility)
-export const login = (password: string): boolean => {
-  if (password === ADMIN_PASSWORD) {
-    setAdmin(true);
-    return true;
-  }
-  return false;
-};
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setIsLoading(false);
+      return;
+    }
 
-export const logout = (): void => {
-  isAdmin = false;
-  if (typeof window !== "undefined") {
-    localStorage.removeItem("isAdmin");
-  }
-};
+    const client = getBrowserClient();
+
+    client.auth.getSession().then(({ data: { session } }) => {
+      setIsAdmin(!!session?.user);
+      setIsLoading(false);
+    });
+
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+      setIsAdmin(!!session?.user);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  return { isAdmin, isLoading };
+}

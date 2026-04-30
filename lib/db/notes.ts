@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../supabase';
+import { supabase, isSupabaseConfigured, getBrowserClient } from '../supabase';
 import * as localNotes from '../notes';
 
 export interface Note {
@@ -58,16 +58,16 @@ export async function deleteNote(id: string): Promise<boolean> {
     return true;
   }
 
-  const { error } = await supabase
+  const { error } = await getBrowserClient()
     .from('notes')
     .delete()
     .eq('id', id);
-  
+
   if (error) {
     console.error('Error deleting note:', error);
     return false;
   }
-  
+
   return true;
 }
 

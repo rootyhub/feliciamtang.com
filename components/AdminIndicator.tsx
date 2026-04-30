@@ -1,23 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { Settings, LogOut } from "lucide-react";
 import { Button } from "./ui/button";
-import { checkAdmin, logout } from "@/lib/auth";
+import { useAdmin, signOut } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function AdminIndicator() {
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useAdmin();
   const router = useRouter();
 
-  useEffect(() => {
-    setIsAdmin(checkAdmin());
-  }, []);
-
-  const handleLogout = () => {
-    logout();
-    setIsAdmin(false);
+  const handleLogout = async () => {
+    await signOut();
     router.refresh();
   };
 
@@ -53,5 +47,3 @@ export default function AdminIndicator() {
     </div>
   );
 }
-
-

@@ -1,22 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, addWeeks, subWeeks } from "date-fns";
 import { Settings, ChevronDown, ChevronRight, ChevronLeft } from "lucide-react";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { Card, CardContent, CardHeader } from "./ui/card";
-import { getHabits, submitHabitLogs } from "@/lib/db/habits";
-import { checkAdmin } from "@/lib/auth";
+import { submitHabitLogsAction } from "@/app/actions";
+import { useAdmin } from "@/lib/auth";
+import { useRouter } from "next/navigation";
 import { Habit, PendingLog } from "@/lib/types";
 import Link from "next/link";
 
-export default function WeeklyHabitTracker() {
-  const [habits, setHabits] = useState<Habit[]>([]);
+interface WeeklyHabitTrackerProps {
+  habits: Habit[];
+}
+
+export default function WeeklyHabitTracker({ habits: initialHabits }: WeeklyHabitTrackerProps) {
+  const [habits] = useState<Habit[]>(initialHabits);
+  const router = useRouter();
   const [pendingLogs, setPendingLogs] = useState<Map<string, boolean>>(new Map());
   const [lastSubmitted, setLastSubmitted] = useState<Date | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useAdmin();
   const [expandedHabits, setExpandedHabits] = useState<Set<string>>(new Set());
   const [weekOffset, setWeekOffset] = useState(0); // 0 = current week, -1 = last week, etc.
 
@@ -28,16 +34,7 @@ export default function WeeklyHabitTracker() {
   
   const isCurrentWeek = weekOffset === 0;
 
-  useEffect(() => {
-    setIsAdmin(checkAdmin());
-    const loadHabits = async () => {
-      const habitsData = await getHabits();
-      setHabits(habitsData);
-    };
-    loadHabits();
-    const interval = setInterval(loadHabits, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  // Data now comes from SSR props — no polling needed
 
   const isCompleted = (habit: Habit, date: Date): boolean => {
     const dateStr = format(date, "yyyy-MM-dd");
@@ -99,12 +96,11 @@ export default function WeeklyHabitTracker() {
       });
     });
 
-    await submitHabitLogs(logsToSubmit);
+    await submitHabitLogsAction(logsToSubmit);
     setPendingLogs(new Map());
     setLastSubmitted(new Date());
-    const habitsData = await getHabits();
-    setHabits(habitsData);
     setIsSubmitting(false);
+    router.refresh();
   };
 
   const toggleExpand = (habitId: string) => {

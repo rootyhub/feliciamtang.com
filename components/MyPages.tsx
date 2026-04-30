@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Plus, X, ChevronRight, Upload, ExternalLink, Trash2 } from "lucide-react";
@@ -16,16 +16,23 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./ui/dialog";
-import { checkAdmin } from "@/lib/auth";
-import { getFeaturedPages, getNavPages, addPage, deletePage } from "@/lib/db/pages";
-import { getNotes, addNote, deleteNote } from "@/lib/db/notes";
+import { useAdmin } from "@/lib/auth";
+import { submitNote, removeNote, createPage, removePage } from "@/app/actions";
+import { useRouter } from "next/navigation";
 import { Page } from "@/lib/types";
 import type { Note } from "@/lib/db/notes";
 
-export default function MyPages() {
-  const [navPages, setNavPages] = useState<Page[]>([]);
-  const [featuredPages, setFeaturedPages] = useState<Page[]>([]);
-  const [isAdmin, setIsAdmin] = useState(false);
+interface MyPagesProps {
+  navPages: Page[];
+  featuredPages: Page[];
+  notes: Note[];
+}
+
+export default function MyPages({ navPages: initialNavPages, featuredPages: initialFeaturedPages, notes: initialNotes }: MyPagesProps) {
+  const [navPages] = useState<Page[]>(initialNavPages);
+  const [featuredPages] = useState<Page[]>(initialFeaturedPages);
+  const { isAdmin } = useAdmin();
+  const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedPage, setSelectedPage] = useState<Page | null>(null);
   const [newPage, setNewPage] = useState({
@@ -35,60 +42,34 @@ export default function MyPages() {
     images: [] as string[],
   });
   
-  // Note submission state
   const [noteContent, setNoteContent] = useState("");
   const [isSubmittingNote, setIsSubmittingNote] = useState(false);
   const [noteSubmitted, setNoteSubmitted] = useState(false);
   const [showNotesPage, setShowNotesPage] = useState(false);
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes] = useState<Note[]>(initialNotes);
   
   const handleDeleteNote = async (noteId: string) => {
     if (confirm("Delete this note?")) {
-      await deleteNote(noteId);
-      const updatedNotes = await getNotes();
-      setNotes(updatedNotes);
+      await removeNote(noteId);
+      router.refresh();
     }
   };
 
-  useEffect(() => {
-    setIsAdmin(checkAdmin());
-    // Load pages from Supabase
-    const loadData = async () => {
-      const [nav, featured, notesData] = await Promise.all([
-        getNavPages(),
-        getFeaturedPages(),
-        getNotes(),
-      ]);
-      setNavPages(nav);
-      setFeaturedPages(featured);
-      setNotes(notesData);
-    };
-    loadData();
-  }, []);
-
   const handleSubmitNote = async () => {
     if (!noteContent.trim()) return;
-    
+
     setIsSubmittingNote(true);
     try {
-      // Save note to Supabase
-      await addNote(noteContent.trim());
-      
-      // Send email via API
+      await submitNote(noteContent.trim());
       await fetch("/api/send-note", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: noteContent.trim() }),
       });
-      
       setNoteContent("");
       setNoteSubmitted(true);
-      // Refresh notes
-      const updatedNotes = await getNotes();
-      setNotes(updatedNotes);
-      setTimeout(() => {
-        setNoteSubmitted(false);
-      }, 2000);
+      router.refresh();
+      setTimeout(() => setNoteSubmitted(false), 2000);
     } catch (error) {
       console.error("Failed to submit note:", error);
     } finally {
@@ -98,23 +79,20 @@ export default function MyPages() {
 
   const handleAddPage = async () => {
     if (newPage.title.trim()) {
-      await addPage({
+      await createPage({
         ...newPage,
-        isFeatured: true, // Add to featured pages by default
+        isFeatured: true,
       });
-      const featured = await getFeaturedPages();
-      setFeaturedPages(featured);
       setNewPage({ title: "", headingImage: "", body: "", images: [] });
       setIsDialogOpen(false);
+      router.refresh();
     }
   };
 
   const handleDeletePage = async (id: string) => {
     if (confirm("Are you sure you want to delete this page?")) {
-      await deletePage(id);
-      const [nav, featured] = await Promise.all([getNavPages(), getFeaturedPages()]);
-      setNavPages(nav);
-      setFeaturedPages(featured);
+      await removePage(id);
+      router.refresh();
     }
   };
 
@@ -253,6 +231,7 @@ export default function MyPages() {
             value={noteContent}
             onChange={(e) => setNoteContent(e.target.value)}
             placeholder="write me a note! :)"
+            maxLength={1000}
             className="w-full h-32 px-2 py-1 text-[10px] bg-card inner-card-grey border-3d resize-none focus:outline-none"
             disabled={isSubmittingNote}
           />
@@ -481,7 +460,7 @@ export default function MyPages() {
                       </button>
                     )}
                     <p className="text-xs text-muted-foreground mb-1">
-                      {note.createdAt.toLocaleString()}
+                      {new Date(note.createdAt).toLocaleString()}
                     </p>
                     <p className={`text-sm whitespace-pre-wrap break-words ${isAdmin ? 'pr-6' : ''}`}>
                       {note.content}
