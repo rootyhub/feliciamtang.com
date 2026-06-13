@@ -3,10 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Plus, X, ChevronRight, Upload, ExternalLink, Trash2 } from "lucide-react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -14,26 +11,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "./ui/dialog";
-import { checkAdmin } from "@/lib/auth";
-import { getFeaturedPages, getNavPages, addPage, deletePage } from "@/lib/db/pages";
-import { getNotes, addNote, deleteNote } from "@/lib/db/notes";
+import { getFeaturedPages, getNavPages } from "@/lib/db/pages";
+import { getNotes, addNote } from "@/lib/db/notes";
 import { Page } from "@/lib/types";
 import type { Note } from "@/lib/db/notes";
+import CareerPageContent from "./CareerPageContent";
 
 export default function MyPages() {
   const [navPages, setNavPages] = useState<Page[]>([]);
   const [featuredPages, setFeaturedPages] = useState<Page[]>([]);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedPage, setSelectedPage] = useState<Page | null>(null);
-  const [newPage, setNewPage] = useState({
-    title: "",
-    headingImage: "",
-    body: "",
-    images: [] as string[],
-  });
   
   // Note submission state
   const [noteContent, setNoteContent] = useState("");
@@ -42,16 +30,7 @@ export default function MyPages() {
   const [showNotesPage, setShowNotesPage] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   
-  const handleDeleteNote = async (noteId: string) => {
-    if (confirm("Delete this note?")) {
-      await deleteNote(noteId);
-      const updatedNotes = await getNotes();
-      setNotes(updatedNotes);
-    }
-  };
-
   useEffect(() => {
-    setIsAdmin(checkAdmin());
     // Load pages from Supabase
     const loadData = async () => {
       const [nav, featured, notesData] = await Promise.all([
@@ -93,53 +72,6 @@ export default function MyPages() {
       console.error("Failed to submit note:", error);
     } finally {
       setIsSubmittingNote(false);
-    }
-  };
-
-  const handleAddPage = async () => {
-    if (newPage.title.trim()) {
-      await addPage({
-        ...newPage,
-        isFeatured: true, // Add to featured pages by default
-      });
-      const featured = await getFeaturedPages();
-      setFeaturedPages(featured);
-      setNewPage({ title: "", headingImage: "", body: "", images: [] });
-      setIsDialogOpen(false);
-    }
-  };
-
-  const handleDeletePage = async (id: string) => {
-    if (confirm("Are you sure you want to delete this page?")) {
-      await deletePage(id);
-      const [nav, featured] = await Promise.all([getNavPages(), getFeaturedPages()]);
-      setNavPages(nav);
-      setFeaturedPages(featured);
-    }
-  };
-
-  const handleHeadingImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setNewPage({ ...newPage, headingImage: reader.result as string });
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleAdditionalImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setNewPage({
-          ...newPage,
-          images: [...newPage.images, reader.result as string],
-        });
-      };
-      reader.readAsDataURL(file);
     }
   };
 
@@ -275,133 +207,6 @@ export default function MyPages() {
           </div>
         </div>
         
-        {/* Admin add button */}
-        {isAdmin && (
-          <div className="mt-2 flex justify-end">
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-6 w-6">
-                  <Plus className="h-3 w-3" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Create New Page</DialogTitle>
-                  <DialogDescription>
-                    Add a new page with title, images, and content.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="page-title">Title</Label>
-                    <Input
-                      id="page-title"
-                      value={newPage.title}
-                      onChange={(e) =>
-                        setNewPage({ ...newPage, title: e.target.value })
-                      }
-                      placeholder="Page title"
-                      autoFocus
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="heading-image">Heading Image</Label>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        id="heading-image"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleHeadingImageUpload}
-                        className="cursor-pointer"
-                      />
-                      <Upload className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    {newPage.headingImage && (
-                      <div className="relative mt-2">
-                        <img
-                          src={newPage.headingImage}
-                          alt="Heading preview"
-                          className="h-32 w-full object-cover border border-border"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setNewPage({ ...newPage, headingImage: "" })}
-                          className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground p-1 border border-border"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="body-text">Body Text</Label>
-                    <textarea
-                      id="body-text"
-                      value={newPage.body}
-                      onChange={(e) =>
-                        setNewPage({ ...newPage, body: e.target.value })
-                      }
-                      placeholder="Write your page content here..."
-                      className="flex min-h-[200px] w-full border-2 border-border bg-background px-3 py-2 text-xs sm:text-sm"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Additional Images</Label>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleAdditionalImageUpload}
-                        className="cursor-pointer"
-                      />
-                      <Upload className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    {newPage.images.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {newPage.images.map((img, idx) => (
-                          <div key={idx} className="relative">
-                            <img
-                              src={img}
-                              alt={`Image ${idx + 1}`}
-                              className="h-20 w-20 object-cover border border-border"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setNewPage({
-                                  ...newPage,
-                                  images: newPage.images.filter((_, i) => i !== idx),
-                                });
-                              }}
-                              className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground p-1 border border-border"
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setIsDialogOpen(false);
-                      setNewPage({ title: "", headingImage: "", body: "", images: [] });
-                    }}
-                  >
-                    CANCEL
-                  </Button>
-                  <Button onClick={handleAddPage}>CREATE PAGE</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-        )}
       </div>
     </div>
 
@@ -412,42 +217,35 @@ export default function MyPages() {
             <>
               <DialogHeader>
                 <DialogTitle className="text-lg font-bold">{selectedPage.title}</DialogTitle>
-                {isAdmin && (
-                  <button
-                    onClick={() => {
-                      handleDeletePage(selectedPage.id);
-                      setSelectedPage(null);
-                    }}
-                    className="absolute top-3 right-12 text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
               </DialogHeader>
-              <div className="space-y-4">
-                {selectedPage.headingImage && (
-                  <img
-                    src={selectedPage.headingImage}
-                    alt={selectedPage.title}
-                    className="w-full h-64 object-cover border border-border"
-                  />
-                )}
-                <p className="text-sm text-foreground whitespace-pre-wrap break-words">
-                  {selectedPage.body}
-                </p>
-                {selectedPage.images.length > 0 && (
-                  <div className="grid grid-cols-2 gap-2">
-                    {selectedPage.images.map((img, idx) => (
-                      <img
-                        key={idx}
-                        src={img}
-                        alt={`${selectedPage.title} image ${idx + 1}`}
-                        className="w-full h-32 object-cover border border-border"
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
+              {selectedPage.slug === "career" ? (
+                <CareerPageContent page={selectedPage} />
+              ) : (
+                <div className="space-y-4">
+                  {selectedPage.headingImage && (
+                    <img
+                      src={selectedPage.headingImage}
+                      alt={selectedPage.title}
+                      className="w-full h-64 object-cover border border-border"
+                    />
+                  )}
+                  <p className="text-sm text-foreground whitespace-pre-wrap break-words">
+                    {selectedPage.body}
+                  </p>
+                  {selectedPage.images.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {selectedPage.images.map((img, idx) => (
+                        <img
+                          key={idx}
+                          src={img}
+                          alt={`${selectedPage.title} image ${idx + 1}`}
+                          className="w-full h-32 object-cover border border-border"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </>
           )}
         </DialogContent>
@@ -471,19 +269,10 @@ export default function MyPages() {
               <div className="space-y-3">
                 {notes.map((note) => (
                   <div key={note.id} className="p-3 bg-muted border-3d relative">
-                    {isAdmin && (
-                      <button
-                        onClick={() => handleDeleteNote(note.id)}
-                        className="absolute top-2 right-2 text-muted-foreground hover:text-destructive transition-colors"
-                        title="Delete note"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
                     <p className="text-xs text-muted-foreground mb-1">
                       {note.createdAt.toLocaleString()}
                     </p>
-                    <p className={`text-sm whitespace-pre-wrap break-words ${isAdmin ? 'pr-6' : ''}`}>
+                    <p className="text-sm whitespace-pre-wrap break-words">
                       {note.content}
                     </p>
                   </div>

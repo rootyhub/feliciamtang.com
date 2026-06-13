@@ -3,14 +3,11 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ExternalLink, Mail, Twitter, Instagram, Music, Edit, Heart, Copy, Check } from "lucide-react";
+import { ExternalLink, Mail, Twitter, Instagram, Music, Heart, Copy, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { checkAdmin } from "@/lib/auth";
-import { getCurrentSong, updateCurrentSong, SongSetting } from "@/lib/db/settings";
+import { getCurrentSong, SongSetting } from "@/lib/db/settings";
 
 const links = [
   {
@@ -20,7 +17,7 @@ const links = [
   },
   {
     name: "Instagram",
-    url: "https://instagram.com/capitolcitizen",
+    url: "https://www.instagram.com/anabatesgaias/",
     icon: Instagram,
   },
   {
@@ -42,38 +39,50 @@ const defaultSong: SongSetting = {
   spotifyUrl: "https://open.spotify.com/track/7CVYxHq1L0Z4G84jTDS6Jl",
 };
 
+// 4 extra rotation slots — replace title/artist/cover/url with the songs you
+// actually want. Index 0 is whatever's in Supabase (or the default above).
+const EXTRA_SONGS: SongSetting[] = [
+  {
+    title: "Mr. Brightside",
+    artist: "The Killers",
+    albumCover: "https://i.scdn.co/image/ab67616d0000b27370dbc9f47669d120ad874ec1",
+    spotifyUrl: "https://open.spotify.com/track/003vvx7Niy0yvhvHt4a68B",
+  },
+  {
+    title: "Dreams",
+    artist: "Fleetwood Mac",
+    albumCover: "https://i.scdn.co/image/ab67616d0000b273e52a59a28efa4773dd2bfe1b",
+    spotifyUrl: "https://open.spotify.com/track/0ofHAoxe9vBkTCp2UQIavz",
+  },
+  {
+    title: "Float On",
+    artist: "Modest Mouse",
+    albumCover: "https://i.scdn.co/image/ab67616d0000b2733a2ad2bd25b7cfb24c0d2664",
+    spotifyUrl: "https://open.spotify.com/track/7Aag9XtBjbptv5GAVu5GbS",
+  },
+  {
+    title: "Heart of Glass",
+    artist: "Blondie",
+    albumCover: "https://i.scdn.co/image/ab67616d0000b273ab9bdb2c0c0f7f5b4be09872",
+    spotifyUrl: "https://open.spotify.com/track/4kflIGfjdZJW4ot2ioixTB",
+  },
+];
+
 export default function HeroSection() {
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [song, setSong] = useState<SongSetting>(defaultSong);
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [songs, setSongs] = useState<SongSetting[]>([defaultSong, ...EXTRA_SONGS]);
+  const [index, setIndex] = useState(0);
   const [isEmailOpen, setIsEmailOpen] = useState(false);
-  const [editForm, setEditForm] = useState<SongSetting>(defaultSong);
-  const [showCats, setShowCats] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    setIsAdmin(checkAdmin());
-    // Load song from Supabase
     getCurrentSong().then((songData) => {
-      setSong(songData);
-      setEditForm(songData);
+      setSongs([songData, ...EXTRA_SONGS]);
     });
   }, []);
 
-  const handleSave = async () => {
-    setIsSaving(true);
-    const success = await updateCurrentSong(editForm);
-    if (success) {
-    setSong(editForm);
-    setIsEditOpen(false);
-    }
-    setIsSaving(false);
-  };
-
-  const unleashCats = () => {
-    setShowCats(!showCats);
-  };
+  const song = songs[index] ?? defaultSong;
+  const next = () => setIndex((i) => (i + 1) % songs.length);
+  const prev = () => setIndex((i) => (i - 1 + songs.length) % songs.length);
 
   const copyToClipboard = (email: string) => {
     navigator.clipboard.writeText(email);
@@ -88,196 +97,32 @@ export default function HeroSection() {
           <h1 className="mb-1 sm:mb-2 text-xl sm:text-2xl md:text-3xl tracking-tight truncate" style={{ fontFamily: '"Great Vibes", "Pinyon Script", cursive', lineHeight: '1.4' }}>
             Felicia Tang
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-2 sm:mb-3">
-            welcome 2 my digi garden! &lt;3 wanna{" "}
-            <button
-              onClick={unleashCats}
-              className="text-primary hover:text-primary/80 underline font-semibold transition-colors"
-            >
-              unleash the cats
-            </button>
-            ? 😼
-          </p>
-          
-          {/* Cats overlay */}
-          {showCats && (
-            <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
-              {/* Cat 1 - Miyuki */}
-              <div
-                className="absolute"
-                style={{
-                  width: '80px',
-                  height: '80px',
-                  animation: 'moveCat1 15s linear infinite',
-                }}
-              >
-                <img src="/miyuki.png" alt="Miyuki cat" className="w-full h-full object-contain" />
-              </div>
-              {/* Cat 2 - Seasame */}
-              <div
-                className="absolute"
-                style={{
-                  width: '80px',
-                  height: '80px',
-                  animation: 'moveCat2 12s linear infinite',
-                }}
-              >
-                <img src="/seasame.png" alt="Seasame cat" className="w-full h-full object-contain" />
-              </div>
-              {/* Goldfish */}
-              <div
-                className="absolute"
-                style={{
-                  width: '60px',
-                  height: '60px',
-                  animation: 'moveGoldfish 18s linear infinite',
-                }}
-              >
-                <img src="/goldfish.png" alt="Goldfish" className="w-full h-full object-contain" />
-              </div>
-              <style jsx>{`
-                @keyframes moveCat1 {
-                  0% {
-                    left: -120px;
-                    top: 15%;
-                    transform: scaleX(1);
-                  }
-                  25% {
-                    left: 100%;
-                    top: 15%;
-                    transform: scaleX(1);
-                  }
-                  25.01% {
-                    transform: scaleX(-1);
-                  }
-                  50% {
-                    left: -120px;
-                    top: 55%;
-                    transform: scaleX(-1);
-                  }
-                  50.01% {
-                    transform: scaleX(1);
-                  }
-                  75% {
-                    left: 100%;
-                    top: 55%;
-                    transform: scaleX(1);
-                  }
-                  75.01% {
-                    transform: scaleX(-1);
-                  }
-                  100% {
-                    left: -120px;
-                    top: 15%;
-                    transform: scaleX(-1);
-                  }
-                }
-                @keyframes moveCat2 {
-                  0% {
-                    left: 100%;
-                    top: 35%;
-                    transform: scaleX(-1);
-                  }
-                  33% {
-                    left: -100px;
-                    top: 35%;
-                    transform: scaleX(-1);
-                  }
-                  33.01% {
-                    transform: scaleX(1);
-                  }
-                  66% {
-                    left: 100%;
-                    top: 75%;
-                    transform: scaleX(1);
-                  }
-                  66.01% {
-                    transform: scaleX(-1);
-                  }
-                  100% {
-                    left: -100px;
-                    top: 35%;
-                    transform: scaleX(-1);
-                  }
-                }
-                @keyframes moveGoldfish {
-                  0% {
-                    left: -80px;
-                    top: 85%;
-                    transform: scaleX(1);
-                  }
-                  50% {
-                    left: 100%;
-                    top: 85%;
-                    transform: scaleX(1);
-                  }
-                  50.01% {
-                    transform: scaleX(-1);
-                  }
-                  100% {
-                    left: -80px;
-                    top: 85%;
-                    transform: scaleX(-1);
-                  }
-                }
-              `}</style>
-            </div>
-          )}
-          
           {/* Current Song Card */}
           <div className="mb-2 sm:mb-3 overflow-hidden now-playing-card">
             <div className="flex items-center gap-2 p-2 now-playing-header">
               <Music className="h-4 w-4 flex-shrink-0" />
               <span className="text-xs font-bold uppercase">NOW PLAYING</span>
-              {isAdmin && (
-                <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-                  <DialogTrigger asChild>
-                    <button className="ml-auto">
-                      <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
-                    </button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Edit Current Song</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="title">Song Title</Label>
-                        <Input
-                          id="title"
-                          value={editForm.title}
-                          onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="artist">Artist</Label>
-                        <Input
-                          id="artist"
-                          value={editForm.artist}
-                          onChange={(e) => setEditForm({ ...editForm, artist: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="cover">Album Cover URL</Label>
-                        <Input
-                          id="cover"
-                          value={editForm.albumCover}
-                          onChange={(e) => setEditForm({ ...editForm, albumCover: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="spotify">Spotify URL</Label>
-                        <Input
-                          id="spotify"
-                          value={editForm.spotifyUrl}
-                          onChange={(e) => setEditForm({ ...editForm, spotifyUrl: e.target.value })}
-                        />
-                      </div>
-                      <Button onClick={handleSave}>Save</Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              )}
+              <div className="ml-auto flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={prev}
+                  aria-label="Previous song"
+                  className="hover:opacity-80 active:translate-y-[1px] transition-all"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </button>
+                <span className="text-[10px] font-mono tabular-nums text-[#5a5550]">
+                  {index + 1}/{songs.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={next}
+                  aria-label="Next song"
+                  className="hover:opacity-80 active:translate-y-[1px] transition-all"
+                >
+                  <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </button>
+              </div>
             </div>
             <a
               href={song.spotifyUrl}
@@ -315,7 +160,7 @@ export default function HeroSection() {
               <span className="text-[10px] sm:text-xs connect-text">Substack</span>
             </a>
             <a
-              href="https://instagram.com/capitolcitizen"
+              href="https://www.instagram.com/anabatesgaias/"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-2 py-0.5 hover:opacity-80 transition-opacity connect-link"

@@ -54,8 +54,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --font-sans: 'Courier New', Courier, monospace;
-  --font-mono: 'Courier New', Courier, monospace;
+  --font-sans: 'JetBrains Mono', 'Courier New', Courier, monospace;
+  --font-mono: 'JetBrains Mono', 'Courier New', Courier, monospace;
 }
 
 * {
@@ -65,7 +65,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Courier New', Courier, monospace;
+  font-family: 'JetBrains Mono', 'Courier New', Courier, monospace;
 }
 
 /* Hide scrollbars but keep scroll functionality */
