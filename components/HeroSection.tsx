@@ -3,10 +3,8 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ExternalLink, Mail, Twitter, Instagram, Music, Heart, Copy, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ExternalLink, Twitter, Instagram, Music, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { getCurrentSong, SongSetting } from "@/lib/db/settings";
 
 const links = [
@@ -25,54 +23,48 @@ const links = [
     url: "https://twitter.com/feliciamtang",
     icon: Twitter,
   },
-  {
-    name: "Email",
-    url: "#",
-    icon: Mail,
-  },
 ];
 
+// Slot 0 of the rotation. Overridden at runtime by whatever's in Supabase
+// (settings.current_song), so keep that row in sync with this song.
 const defaultSong: SongSetting = {
-  title: "Don't Look Back in Anger",
-  artist: "Oasis",
-  albumCover: "/dontlookbackinanger.jpg",
-  spotifyUrl: "https://open.spotify.com/track/7CVYxHq1L0Z4G84jTDS6Jl",
+  title: "Mais Ninguém",
+  artist: "Banda do Mar",
+  albumCover: "https://i.scdn.co/image/ab67616d00001e02fdd29f4d7b4345b95f02e44f",
+  spotifyUrl: "https://open.spotify.com/track/6uFwhB7gVs7ExCAfJD5BWg",
 };
 
-// 4 extra rotation slots — replace title/artist/cover/url with the songs you
-// actually want. Index 0 is whatever's in Supabase (or the default above).
+// Rotation slots 1–4, shown after slot 0.
 const EXTRA_SONGS: SongSetting[] = [
   {
-    title: "Mr. Brightside",
-    artist: "The Killers",
-    albumCover: "https://i.scdn.co/image/ab67616d0000b27370dbc9f47669d120ad874ec1",
-    spotifyUrl: "https://open.spotify.com/track/003vvx7Niy0yvhvHt4a68B",
+    title: "Don't Look Back in Anger",
+    artist: "Oasis",
+    albumCover: "/dontlookbackinanger.jpg",
+    spotifyUrl: "https://open.spotify.com/track/7CVYxHq1L0Z4G84jTDS6Jl",
   },
   {
-    title: "Dreams",
-    artist: "Fleetwood Mac",
-    albumCover: "https://i.scdn.co/image/ab67616d0000b273e52a59a28efa4773dd2bfe1b",
-    spotifyUrl: "https://open.spotify.com/track/0ofHAoxe9vBkTCp2UQIavz",
+    title: "Cocaine Jesus",
+    artist: "Rainbow Kitten Surprise",
+    albumCover: "https://i.scdn.co/image/ab67616d00001e02dd0a58110b4fd2496e283bb1",
+    spotifyUrl: "https://open.spotify.com/track/3yy1OnN0D8Zlq6rfHfJ5UK",
   },
   {
-    title: "Float On",
-    artist: "Modest Mouse",
-    albumCover: "https://i.scdn.co/image/ab67616d0000b2733a2ad2bd25b7cfb24c0d2664",
-    spotifyUrl: "https://open.spotify.com/track/7Aag9XtBjbptv5GAVu5GbS",
+    title: "Viva la Vida",
+    artist: "Coldplay",
+    albumCover: "https://i.scdn.co/image/ab67616d00001e0228fe6262778b3fb0fd834c1a",
+    spotifyUrl: "https://open.spotify.com/track/0OqZ5dL8oTSLhnUbaRg5gG",
   },
   {
-    title: "Heart of Glass",
-    artist: "Blondie",
-    albumCover: "https://i.scdn.co/image/ab67616d0000b273ab9bdb2c0c0f7f5b4be09872",
-    spotifyUrl: "https://open.spotify.com/track/4kflIGfjdZJW4ot2ioixTB",
+    title: "Still Into You",
+    artist: "CYRIL, maryjo",
+    albumCover: "https://i.scdn.co/image/ab67616d00001e029bbf276a1558319e41f825b0",
+    spotifyUrl: "https://open.spotify.com/track/0GYx8Q9iS05CRe9kyzwAIL",
   },
 ];
 
 export default function HeroSection() {
   const [songs, setSongs] = useState<SongSetting[]>([defaultSong, ...EXTRA_SONGS]);
   const [index, setIndex] = useState(0);
-  const [isEmailOpen, setIsEmailOpen] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
 
   useEffect(() => {
     getCurrentSong().then((songData) => {
@@ -83,12 +75,6 @@ export default function HeroSection() {
   const song = songs[index] ?? defaultSong;
   const next = () => setIndex((i) => (i + 1) % songs.length);
   const prev = () => setIndex((i) => (i - 1 + songs.length) % songs.length);
-
-  const copyToClipboard = (email: string) => {
-    navigator.clipboard.writeText(email);
-    setCopiedEmail(email);
-    setTimeout(() => setCopiedEmail(null), 2000);
-  };
 
   return (
     <Card className="flex flex-col h-auto min-h-[250px] overflow-hidden">
@@ -186,59 +172,6 @@ export default function HeroSection() {
               <img src="https://upload.wikimedia.org/wikipedia/commons/c/ca/LinkedIn_logo_initials.png" alt="LinkedIn" className="w-3 h-3 flex-shrink-0" />
               <span className="text-[10px] sm:text-xs connect-text">LinkedIn</span>
             </a>
-            <Dialog open={isEmailOpen} onOpenChange={setIsEmailOpen}>
-              <DialogTrigger asChild>
-                <button
-                  className="flex items-center gap-1.5 px-2 py-0.5 hover:opacity-80 transition-opacity w-full text-left"
-            >
-              <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Gmail" className="w-3 h-3 flex-shrink-0" />
-                  <span className="text-[10px] sm:text-xs connect-text">Email</span>
-                </button>
-              </DialogTrigger>
-              <DialogContent className="max-w-sm">
-                <DialogHeader>
-                  <DialogTitle>Contact Me</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-3 py-2">
-                  <div className="flex items-center justify-between p-2 bg-muted border border-border">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Work</p>
-                      <p className="text-sm font-medium">felicia @ exa . ai</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => copyToClipboard("felicia@exa.ai")}
-                      className="h-8 w-8 p-0"
-                    >
-                      {copiedEmail === "felicia@exa.ai" ? (
-                        <Check className="h-4 w-4 text-green-500" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </div>
-                  <div className="flex items-center justify-between p-2 bg-muted border border-border">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Personal</p>
-                      <p className="text-sm font-medium">feliciamtang @ gmail . com</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => copyToClipboard("feliciamtang@gmail.com")}
-                      className="h-8 w-8 p-0"
-                    >
-                      {copiedEmail === "feliciamtang@gmail.com" ? (
-                        <Check className="h-4 w-4 text-green-500" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
           </div>
         </div>
       </CardContent>

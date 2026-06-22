@@ -221,25 +221,22 @@ export default function MyPages() {
               {selectedPage.slug === "career" ? (
                 <CareerPageContent page={selectedPage} />
               ) : (
-                <div className="space-y-4">
-                  {selectedPage.headingImage && (
-                    <img
-                      src={selectedPage.headingImage}
-                      alt={selectedPage.title}
-                      className="w-full h-64 object-cover border border-border"
-                    />
+                <div className="space-y-5">
+                  {selectedPage.body && (
+                    <p className="text-sm sm:text-[15px] leading-relaxed text-foreground whitespace-pre-wrap break-words">
+                      {selectedPage.body}
+                    </p>
                   )}
-                  <p className="text-sm text-foreground whitespace-pre-wrap break-words">
-                    {selectedPage.body}
-                  </p>
                   {selectedPage.images.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2">
+                    /* Instagram-style uniform 5:7 photo grid */
+                    <div className="grid grid-cols-3 gap-1">
                       {selectedPage.images.map((img, idx) => (
                         <img
                           key={idx}
                           src={img}
-                          alt={`${selectedPage.title} image ${idx + 1}`}
-                          className="w-full h-32 object-cover border border-border"
+                          alt={`${selectedPage.title} ${idx + 1}`}
+                          loading="lazy"
+                          className="w-full aspect-[5/7] object-cover bg-muted hover:opacity-90 transition-opacity"
                         />
                       ))}
                     </div>

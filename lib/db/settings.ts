@@ -8,10 +8,10 @@ export interface SongSetting {
 }
 
 const DEFAULT_SONG: SongSetting = {
-  title: "Don't Look Back in Anger",
-  artist: "Oasis",
-  albumCover: "/dontlookbackinanger.jpg",
-  spotifyUrl: "https://open.spotify.com/track/7CVYxHq1L0Z4G84jTDS6Jl",
+  title: "Mais Ninguém",
+  artist: "Banda do Mar",
+  albumCover: "https://i.scdn.co/image/ab67616d00001e02fdd29f4d7b4345b95f02e44f",
+  spotifyUrl: "https://open.spotify.com/track/6uFwhB7gVs7ExCAfJD5BWg",
 };
 
 // localStorage fallback for settings

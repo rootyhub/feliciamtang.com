@@ -87,9 +87,9 @@ const VOLUNTEER: Role[] = [
   {
     title: "Speech & Debate Coach",
     company: "Ages 9–17",
-    period: "Ongoing",
+    period: "2020–2024",
     bullets: [
-      "The most fulfilling work I do. I learn so much from my kids.",
+      "The most fulfilling work I've done. I learned so much from the kids!",
     ],
   },
 ];

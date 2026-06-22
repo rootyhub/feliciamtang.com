@@ -72,12 +72,9 @@ export default function Home() {
           <div className="w-4 bg-muted inner-card-grey-muted flex items-center justify-center flex-shrink-0 border-3d">
             <span className="text-[6px] sm:text-[8px]">•</span>
           </div>
-          <div className="flex-1 px-2 py-0.5 bg-muted inner-card-grey-muted flex items-center justify-between border-3d">
+          <div className="flex-1 px-2 py-0.5 bg-muted inner-card-grey-muted flex items-center border-3d">
             <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wide">
               READINGS
-            </span>
-            <span className="text-[8px] sm:text-[10px] uppercase tracking-wide hidden sm:inline">
-              filter by status
             </span>
           </div>
         </div>
