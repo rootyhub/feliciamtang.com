@@ -18,7 +18,7 @@ const CURRENT_ROLE = {
   company: "Sunday Robotics",
   period: "2025 — present",
   url: "https://sunday.ai",
-  note: "Working on our 2026 beta launch.",
+  launchUrl: "https://x.com/sundayrobotics/status/2128551148751851613",
 };
 
 const PRIOR_ROLES: Role[] = [
@@ -180,7 +180,18 @@ export default function CareerPageContent({ page }: { page: Page }) {
           </a>
         </h2>
         <p className="text-xs sm:text-sm text-[#5a5550] mt-1">
-          {CURRENT_ROLE.note}
+          Research, robotics.
+          <br />
+          Shipped some of the first autonomous robots to real homes in{" "}
+          <a
+            href={CURRENT_ROLE.launchUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2 hover:text-[#3a3632]"
+          >
+            2026
+          </a>
+          .
         </p>
       </div>
 

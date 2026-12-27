@@ -1,0 +1,211 @@
+.picture {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  fill: #3a3632;
+  font-weight: 700;
+}
+
+/* plugging in: one after the other, then hold, then start again */
+.plug1,
+.plug2,
+.plug3 {
+  animation: 10s infinite;
+}
+.plug1 {
+  animation-name: plug1;
+}
+.plug2 {
+  animation-name: plug2;
+}
+.plug3 {
+  animation-name: plug3;
+}
+@keyframes plug1 {
+  0%,
+  5% {
+    transform: translateY(-40px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.3);
+  }
+  12%,
+  94% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-40px);
+  }
+}
+@keyframes plug2 {
+  0%,
+  22% {
+    transform: translateX(-42px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.2);
+  }
+  30%,
+  94% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(-42px);
+  }
+}
+@keyframes plug3 {
+  0%,
+  40% {
+    transform: translateY(44px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.2);
+  }
+  48%,
+  94% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(44px);
+  }
+}
+
+.burst {
+  opacity: 0;
+  animation: 10s infinite;
+}
+.burst1 {
+  animation-name: burst1;
+}
+.burst2 {
+  animation-name: burst2;
+}
+.burst3 {
+  animation-name: burst3;
+}
+@keyframes burst1 {
+  0%,
+  10.5% {
+    opacity: 0;
+  }
+  11.5%,
+  17% {
+    opacity: 1;
+  }
+  19%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes burst2 {
+  0%,
+  28.5% {
+    opacity: 0;
+  }
+  29.5%,
+  35% {
+    opacity: 1;
+  }
+  37%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes burst3 {
+  0%,
+  46.5% {
+    opacity: 0;
+  }
+  47.5%,
+  53% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* soldering: the wire draws itself to its leg, then the solder pops on */
+.draw1 path,
+.draw2 path {
+  stroke-dasharray: 1.01;
+  animation: 8s infinite;
+}
+.draw1 path {
+  animation-name: draw1;
+}
+.draw2 path {
+  animation-name: draw2;
+}
+@keyframes draw1 {
+  0%,
+  4% {
+    stroke-dashoffset: 0.93;
+  }
+  20%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes draw2 {
+  0%,
+  32% {
+    stroke-dashoffset: 0.89;
+  }
+  48%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.solder {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 8s infinite;
+}
+.solder1 {
+  animation-name: solder1;
+}
+.solder2 {
+  animation-name: solder2;
+}
+@keyframes solder1 {
+  0%,
+  20% {
+    transform: scale(0);
+  }
+  24% {
+    transform: scale(1.25);
+  }
+  27%,
+  97% {
+    transform: none;
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+@keyframes solder2 {
+  0%,
+  48% {
+    transform: scale(0);
+  }
+  52% {
+    transform: scale(1.25);
+  }
+  55%,
+  97% {
+    transform: none;
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plug1,
+  .plug2,
+  .plug3,
+  .burst,
+  .draw1 path,
+  .draw2 path,
+  .solder {
+    animation: none;
+  }
+}

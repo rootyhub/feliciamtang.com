@@ -1,0 +1,283 @@
+.tracker {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 248px;
+  gap: 12px;
+  align-items: stretch;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* the two pale yellow cards (their colors come from .connect-card in globals.css) */
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* the year, with a tiny arrow to the one before or after */
+.year {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.year button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.year button:first-child {
+  margin-left: -7px;
+}
+.year svg {
+  width: 10px;
+  height: 10px;
+  transition: transform 0.15s;
+}
+.year button:hover svg {
+  transform: scale(1.5);
+}
+
+/* 52 weeks */
+.dots {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  padding: 10px 8px 4px;
+}
+.dots button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dots svg {
+  display: block;
+  width: min(20px, 86%);
+  overflow: visible;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.dots button:hover svg {
+  transform: scale(1.2);
+}
+/* the week you picked: much bigger, and it stays big */
+.dots button[aria-pressed="true"] {
+  z-index: 1;
+}
+.dots button[aria-pressed="true"] svg {
+  transform: scale(1.8);
+}
+.year button:focus-visible,
+.dots button:focus-visible,
+.back:focus-visible,
+.spin:focus-visible {
+  outline: 2px solid #2f49ff;
+  outline-offset: 1px;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: auto;
+  padding: 3px 12px 8px;
+}
+.key span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.key svg {
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+}
+
+/* one week */
+.week {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.week > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5px 10px;
+  border-bottom: 1px solid #f0b0b0;
+}
+.week:last-child > div:last-child {
+  border-bottom: 0;
+}
+.week small {
+  display: block;
+  font-size: 12px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.stars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.stars svg {
+  width: 15px;
+  height: 15px;
+  overflow: visible;
+}
+.back {
+  padding: 5px 10px;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* the spinning star */
+.pet {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+}
+.spin,
+.blurry {
+  display: block;
+  width: 150px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: url("/habitgotchi/spin.webp") 0 0 / 1000% 600%;
+}
+.spin {
+  cursor: pointer;
+}
+.away {
+  opacity: 0;
+}
+
+/* the star in the middle of the page */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(216, 212, 207, 0.72);
+  animation: fade 0.3s;
+}
+.stage:has([data-leaving])::before,
+.flying[data-leaving] .guide {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.flying {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+.big {
+  position: relative;
+  width: min(86vw, 72vh, 640px);
+  aspect-ratio: 1;
+}
+.blurry {
+  width: 100%;
+  height: 100%;
+}
+.guide {
+  position: relative;
+  margin-top: -4px;
+  padding: 6px 10px;
+  color: #3a3632;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  animation: fade 0.4s 0.15s backwards;
+}
+.guide:hover {
+  color: #2f49ff;
+}
+.guide:focus-visible {
+  outline: 2px solid #2f49ff;
+  outline-offset: 2px;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* dark mode */
+:global([data-theme="dark"]) .week > div {
+  border-color: #b8d4e8;
+}
+
+/* phones */
+@media (max-width: 760px) {
+  .tracker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pet {
+    min-height: 200px;
+  }
+  .spin {
+    width: 190px;
+  }
+  .dots button {
+    min-height: 38px;
+  }
+  .dots button[aria-pressed="true"] svg {
+    transform: scale(1.6);
+  }
+  .year button {
+    width: 40px;
+    height: 36px;
+    margin: -8px 0;
+  }
+  .year button:first-child {
+    margin-left: -14px;
+  }
+  .back {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots svg,
+  .year svg {
+    transition: none;
+  }
+}

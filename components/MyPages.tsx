@@ -17,6 +17,7 @@ import { getNotes, addNote } from "@/lib/db/notes";
 import { Page } from "@/lib/types";
 import type { Note } from "@/lib/db/notes";
 import CareerPageContent from "./CareerPageContent";
+import HabitgotchiGuide, { GUIDE_HASH, GUIDE_PAGE, withGuide } from "./HabitgotchiGuide";
 
 export default function MyPages() {
   const [navPages, setNavPages] = useState<Page[]>([]);
@@ -39,11 +40,34 @@ export default function MyPages() {
         getNotes(),
       ]);
       setNavPages(nav);
-      setFeaturedPages(featured);
+      setFeaturedPages(withGuide(featured));
       setNotes(notesData);
     };
     loadData();
   }, []);
+
+  // The guide has its own link (/#guide), used by the star in the tracker
+  useEffect(() => {
+    const check = () => {
+      if (window.location.hash === GUIDE_HASH) setSelectedPage(GUIDE_PAGE);
+      else setSelectedPage((page) => (page?.id === GUIDE_PAGE.id ? null : page));
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+
+  const openPage = (page: Page) => {
+    if (page.id === GUIDE_PAGE.id) window.location.hash = GUIDE_HASH;
+    else setSelectedPage(page);
+  };
+
+  const closePage = () => {
+    if (window.location.hash === GUIDE_HASH) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    setSelectedPage(null);
+  };
 
   const handleSubmitNote = async () => {
     if (!noteContent.trim()) return;
@@ -98,7 +122,7 @@ export default function MyPages() {
               if (isExternalLink && page.externalUrl) {
                 window.open(page.externalUrl, "_blank", "noopener,noreferrer");
               } else {
-                setSelectedPage(page);
+                openPage(page);
               }
             };
             
@@ -211,7 +235,7 @@ export default function MyPages() {
     </div>
 
       {/* POPUP DIALOG for viewing full page */}
-      <Dialog open={selectedPage !== null} onOpenChange={() => setSelectedPage(null)}>
+      <Dialog open={selectedPage !== null} onOpenChange={closePage}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           {selectedPage && (
             <>
@@ -220,6 +244,8 @@ export default function MyPages() {
               </DialogHeader>
               {selectedPage.slug === "career" ? (
                 <CareerPageContent page={selectedPage} />
+              ) : selectedPage.id === GUIDE_PAGE.id ? (
+                <HabitgotchiGuide />
               ) : (
                 <div className="space-y-5">
                   {selectedPage.body && (

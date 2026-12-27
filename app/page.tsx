@@ -5,6 +5,7 @@ import BookshelfSection from "@/components/BookshelfSection";
 import RobotArmSceneLoader from "@/components/RobotArmSceneLoader";
 import ArmStatusBadge from "@/components/ArmStatusBadge";
 import HomeChrome from "@/components/HomeChrome";
+import HabitgotchiTracker from "@/components/HabitgotchiTracker";
 
 export default function Home() {
   return (
@@ -64,6 +65,21 @@ export default function Home() {
           Featuring Mr. Miyuki, Sergeant Seasame, Cloud, and Dumpling
         </p>
         <RobotArmSceneLoader />
+      </section>
+
+      {/* Habitgotchi tracker — weekly totals sent by the star pet */}
+      <section className="mb-3 md:mb-4 bg-card outer-card-bg p-2 sm:p-3 overflow-hidden border-3d">
+        <div className="flex items-stretch gap-1 mb-2">
+          <div className="w-4 bg-muted inner-card-grey-muted flex items-center justify-center flex-shrink-0 border-3d">
+            <span className="text-[6px] sm:text-[8px]">•</span>
+          </div>
+          <div className="flex-1 px-2 py-0.5 bg-muted inner-card-grey-muted flex items-center border-3d">
+            <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wide">
+              Habitgotchi tracker
+            </span>
+          </div>
+        </div>
+        <HabitgotchiTracker />
       </section>
 
       {/* Fig. 2 — Bookshelf */}
